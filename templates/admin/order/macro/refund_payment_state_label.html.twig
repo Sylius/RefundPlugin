@@ -1,0 +1,12 @@
+{%- macro label(state) -%}
+    {% set label = 'sylius.ui.' ~ state %}
+
+    {% set state_badge = {
+        (constant('Sylius\\RefundPlugin\\Entity\\RefundPaymentInterface::STATE_NEW')): '',
+        (constant('Sylius\\RefundPlugin\\Entity\\RefundPaymentInterface::STATE_COMPLETED')): 'bg-green-lt',
+    } %}
+
+    <span class="badge {{ state_badge[state]|default('') }}" {{ sylius_test_html_attribute('refund-state') }}>
+        {{ label|trans }}
+    </span>
+{%- endmacro -%}
