@@ -22,6 +22,7 @@ use Sylius\RefundPlugin\Converter\Request\RequestToRefundUnitsConverterInterface
 use Sylius\RefundPlugin\DependencyInjection\SyliusRefundExtension;
 use Sylius\RefundPlugin\Generator\RefundAllowedFilesOptionsProcessor;
 use Sylius\RefundPlugin\ProcessManager\UnitsRefundedProcessStepInterface;
+use Sylius\RefundPlugin\Provider\CreditMemoFileProviderInterface;
 use Sylius\RefundPlugin\Provider\RefundUnitTotalProviderInterface;
 use Sylius\RefundPlugin\Refunder\RefunderInterface;
 use SyliusLabs\DoctrineMigrationsExtraBundle\DependencyInjection\SyliusLabsDoctrineMigrationsExtraExtension;
@@ -272,6 +273,25 @@ final class SyliusRefundExtensionTest extends AbstractExtensionTestCase
         $this->load(['pdf_generator' => ['allowed_files' => ['swans.png'], 'legacy' => true]]);
 
         self::assertFalse($this->container->hasDefinition('sylius_refund.options_processor.knp_snappy.allowed_files'));
+    }
+
+    /** @test */
+    public function it_makes_the_credit_memo_file_provider_lazy_when_the_pdf_generation_bundle_is_used(): void
+    {
+        $this->load(['pdf_generator' => ['legacy' => false]]);
+
+        $definition = $this->container->getDefinition('sylius_refund.provider.credit_memo_file');
+
+        self::assertTrue($definition->isLazy());
+        self::assertSame([['interface' => CreditMemoFileProviderInterface::class]], $definition->getTag('proxy'));
+    }
+
+    /** @test */
+    public function it_keeps_the_credit_memo_file_provider_eager_on_the_legacy_path(): void
+    {
+        $this->load(['pdf_generator' => ['legacy' => true]]);
+
+        self::assertFalse($this->container->getDefinition('sylius_refund.provider.credit_memo_file')->isLazy());
     }
 
     protected function getContainerExtensions(): array

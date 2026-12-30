@@ -21,6 +21,7 @@ use Sylius\RefundPlugin\Converter\LineItem\LineItemsConverterUnitRefundAwareInte
 use Sylius\RefundPlugin\Converter\Request\RequestToRefundUnitsConverterInterface;
 use Sylius\RefundPlugin\Generator\RefundAllowedFilesOptionsProcessor;
 use Sylius\RefundPlugin\ProcessManager\UnitsRefundedProcessStepInterface;
+use Sylius\RefundPlugin\Provider\CreditMemoFileProviderInterface;
 use Sylius\RefundPlugin\Provider\RefundUnitTotalProviderInterface;
 use Sylius\RefundPlugin\Refunder\RefunderInterface;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -64,6 +65,14 @@ final class SyliusRefundExtension extends AbstractResourceExtension implements P
 
             $container->getDefinition('sylius_refund.resolver.credit_memo_file')
                 ->replaceArgument(3, new Reference(PdfFileManagerInterface::class))
+            ;
+
+            // The resolver never calls the provider on this path; keep it (and the
+            // deprecated sylius_refund.manager.credit_memo_file behind it) from being
+            // built together with the resolver. The provider is final, so proxy its interface.
+            $container->getDefinition('sylius_refund.provider.credit_memo_file')
+                ->setLazy(true)
+                ->addTag('proxy', ['interface' => CreditMemoFileProviderInterface::class])
             ;
 
             $container->getDefinition('sylius_refund.resolver.credit_memo_file_path')
